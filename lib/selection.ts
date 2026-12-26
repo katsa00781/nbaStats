@@ -4,9 +4,9 @@
 
 import type { Season, Team } from '@/lib/master-data';
 
-// Az alapértelmezett szezon a tesztelés idejére a 2025/26-os (döntés: 2026-10-10):
-// a 2026/27-nek 2026-10-20-ig nincs lejátszott meccse. Utána felül kell vizsgálni.
-export const DEFAULT_SEASON_ESPN_YEAR = 2026;
+// Az alapértelmezett szezon az idei, 2026/27-es (döntés: 2026-12-26). A 2025/26-os
+// szezon adatai a tárhelykeret miatt törölve; szezonváltáskor ezt is át kell írni.
+export const DEFAULT_SEASON_ESPN_YEAR = 2027;
 
 /** A választott szezon; választás nélkül az alapértelmezett, annak híján a legújabb. */
 export function resolveSeason(seasons: Season[], chosenId: string | null): Season | null {

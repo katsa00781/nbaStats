@@ -112,17 +112,18 @@ Szerkezet:
 - [ ] Play-by-play tárolás: win probability, run-ok, clutch. Supabase tier-döntés kell hozzá.
 - [x] **Tárhely-döntés a 2026/27-es szezon előtt.** Mérés: egy szezon kb. 130 MB, két szezon kb. 390 / 500 MB → **mindkét szezon marad**; 450 MB fölött a legrégebbi szezon nyers JSON-ja törlődik (döntés: 2026-09-30). A 2027/28-as szezon előtt újra dönteni kell (pl. saját szerver).
 - [ ] Tárhely-figyelés: a napi futás írja ki a projekt méretét, és 450 MB fölött figyelmeztessen. A cron kész, de a méret lekérdezéséhez SQL-függvény kell (`pg_database_size` PostgREST RPC-n át) → migráció, **döntés kell** (2026-10-01)
+- [ ] **Tárhely a szezon végéig (döntés kell):** az `nba` séma még kb. 85 MB-ot nő, így a projekt kb. 520 MB lenne. A közös projekt `net._http_response` (173 MB, 360 élő sor) és `cron.job_run_details` (89 MB, 132 847 napló-sor) táblája a percenkénti `live-scan-every-minute` cronból nő; nem az NBAStatsé, ezért nem nyúltunk hozzá
 - [ ] GameScore / PIE a FIBA valuation mellé
 - [ ] Élő meccsállapot (scoreboard polling)
 - [ ] Tartalék adatforrás-adapter (balldontlie), ha az ESPN formátuma eltörik
 
 ### Eldöntött kérdések (2026-09-29, módosítva 2026-10-10)
 
-- Alapértelmezett szezon a választóban (2026-10-10): a 2025/26-os, a tesztelés idejére (a 2026/27-nek 2026-10-20-ig nincs lejátszott meccse). Később felül kell vizsgálni.
+- Alapértelmezett szezon a választóban (2026-12-26): a 2026/27-es (korábban, a tesztelés idejére, a 2025/26-os).
 - Tabella (2026-10-10): külön tabella-tábla készül a hivatalos kiemeléshez, GB-hez, sorozathoz és clinch jelzéshez.
-- Tárhely (2026-09-30): a 2025/26 és a 2026/27 szezon is marad (kb. 390 / 500 MB); 450 MB fölött a legrégebbi szezon nyers JSON-ja törlődik.
+- Tárhely (2026-12-26): egyszerre egy NBA szezon marad; a 2025/26-os törölve. (A 2026-09-30-i „mindkét szezon marad” döntést felülírja.)
 - Adatbázis (2026-09-30): saját `nba` séma az ASEStats `ugkettlebell` Supabase projektjében. A harmadik projekt fizetős lenne; a közös `public` sémában 6 táblanév ütközik.
-- Visszatöltés (2026-09-30): a 2025/26-os szezon, alapszakasz + play-in + rájátszás, előszezon nélkül. Régebbi szezon nem kerül be; a 2026/27 napi importtal épül.
+- Visszatöltés (2026-09-30; az adat 2026-12-26-án törölve): a 2025/26-os szezon, alapszakasz + play-in + rájátszás, előszezon nélkül. Régebbi szezon nem kerül be; a 2026/27 napi importtal épül.
 - Követett csapat: Los Angeles Lakers (ESPN `13`).
 - Nyers JSON: gzip `bytea`, hogy 3 szezon beleférjen a free tierbe.
 
@@ -138,6 +139,15 @@ Szerkezet:
 ---
 
 ## 2. Fejlesztési történet
+
+### 2026-12-26 – A 2025/26-os szezon törlése, alapértelmezés: 2026/27 ✓
+
+- **Kérés (felhasználó):** a Supabase elérte a megengedett tárhelyet; csak az idei szezon maradjon, és az legyen az alapértelmezett.
+- **Törölve (`nba` séma, egy tranzakcióban):** 1322 meccs, 34 777 játékossor, 234 884 dobás, 1322 nyers JSON, a csapatsorok, 30 tabella-sor és a szezonsor. Utána `VACUUM FULL`. A `players` törzsadat megmaradt (152 játékosnak nincs idei sora). A `public` sémához nem nyúltunk.
+- **Eredmény:** projekt 570 MB → 438 MB, `nba` séma 46 MB. A 2026/27 darabszámai változatlanok: 458 lejátszott + 773 kiírt meccs, 11 983 játékossor, 80 065 dobás.
+- **Kód:** `DEFAULT_SEASON_ESPN_YEAR = 2027` (`lib/selection.ts`).
+- **Ellenőrzés:** `tsc`, `eslint`, `npm run build` hibátlan. Böngészőben, bejelentkezve nem néztem.
+- **Visszaállítás:** szezonsor (001 migráció) + `npm run ingest:games -- --season 2026`, az ESPN-ből.
 
 ### 2026-11-12 – Játékos-trend: a blokk-kártyák formája meccsenként ✓ (éles böngészős próba hátravan)
 
@@ -635,6 +645,7 @@ Forrás: az ASEStats `BACKLOG.md` hotfixei (H1–H12), javítási sprintje (2026
 | T33 | *(NBAStats, 2026-10-24)* A hiányzó liga-benchmark `?? 0`-val 0-ként átment a `Number.isFinite` őrön: „Liga medián 0,0%”, „vs liga +67 pp”. A `baseline.kind === 'season'` kis mintánál, referencia nélkül is igaz volt, így az 1 másik meccs „szezonátlagként” szerepelt | Hiányzó értéket nem pótolunk 0-val: `null` / `undefined`, és az oszlop elmarad. A referencia-ágat a `comparable` kapuzza, nem a `kind`. A tartalék referencia mindig jelölt becslés | ✓ `getLeagueMedian`, `hasSeasonReference` |
 | T34 | *(NBAStats, 2026-10-24)* Az új, alacsonyabb küszöbű „enyhe” tényező szintetikus teszten jónak látszott, de a valós adaton kiszorította vagy ellentmondta a referencia-alapú tényezőt (FTM rate előjele megfordult) | Új küszöb / szabály előtt-után diff valós meccseken; az enyhe jelzés csak hézagot tölt ki | ✓ |
 | T35 | *(NBAStats, 2026-10-26)* A `vercel link` kérdés nélkül hozzáfűzött egy `VERCEL_OIDC_TOKEN` sort a `.env.local`-hoz; a `NEXT_PUBLIC_*` + kulcs-szerű érték `vercel env add`-dal `--type` nélkül nem mentődik (action_required) | Link után a `.env.local` végét ellenőrizni kell (a CLI-blokkot a felhasználó törli). Böngészőbe szánt kulcs `--type config`, szerveroldali titok `--type secret` | Szabály |
+| T37 | *(NBAStats, 2026-12-26)* A törölt sorok helyét a Postgres nem adja vissza a lemeznek, így a projektméret törlés után sem csökken. A közös projekt keretét ráadásul nagyrészt nem az NBA-adat, hanem cron- és HTTP-napló foglalta | Nagy törlés után `VACUUM FULL` az érintett táblákra. Tárhelygondnál előbb táblánkénti méret, minden sémában | Szabály |
 | T36 | *(NBAStats, 2026-11-12)* A `next dev` (16.3.7) kérdés nélkül egy „nextjs-agent-rules” blokkot fűzött a `CLAUDE.md` végére, és minden indításkor újra hozzáadja. A headless Chrome legalább 500 px széles nézetablakkal renderel: a 390 px-es képernyőkép levágott, nem túlcsordult | `agentRules: false` a `next.config.ts`-ben (döntés: felhasználó, 2026-11-12) – a `next dev` nem ír a CLAUDE.md-be. Mobil túlcsordulást `scrollWidth`-tel mérünk, nem a kivágott képről | ✓ `next.config.ts` |
 
 ### Auth és infrastruktúra

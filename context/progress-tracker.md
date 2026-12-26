@@ -2,6 +2,8 @@
 
 ## Jelenlegi állapot
 
+**Csak a 2026/27-es szezon van az adatbázisban (2026-12-26):** a 2025/26-os szezon minden adata törölve (tárhelykeret), az alapértelmezett szezon a 2026/27. A projekt 570 MB → 438 MB. A lentebbi, 2025/2026-ra vonatkozó várt értékek és böngészős próbák már nem reprodukálhatók; a próbákat a 2026/27-es adaton kell elvégezni.
+
 **0. fázis kész (2026-09-29):** projekt-alap és bizonyított adatút.
 
 - Repó felállítva az ASEStats configjaiból; a függőségek ugyanazok, Playwright nélkül.
@@ -169,14 +171,14 @@
 
 ## Eldöntött kérdések (2026-09-29)
 
-- Visszatöltés: ~~az utolsó 3 szezon~~ → **a 2025/26-os szezon** (2026-09-30); a 2026/27 napi importtal épül, mindkettő marad, alapszakasz + play-in + rájátszás, előszezon nélkül.
+- Visszatöltés: ~~az utolsó 3 szezon~~ → **a 2025/26-os szezon** (2026-09-30); a 2026/27 napi importtal épül, ~~mindkettő marad~~ (a 2025/26 törölve, 2026-12-26), alapszakasz + play-in + rájátszás, előszezon nélkül.
 - Követett csapat: Los Angeles Lakers.
 - Nyers JSON: gzip `bytea` (free tier marad).
 - Adatbázis: ~~önálló Supabase projekt~~ → **`nba` séma az ASEStats `ugkettlebell` projektjében** (2026-09-30). A migrációkat a felhasználó futtatja.
 
 ## Eldöntött kérdések (2026-10-10)
 
-- Alapértelmezett szezon a választóban: **2025/26**, a tesztelés idejére (a 2026/27-nek 2026-10-20-ig nincs lejátszott meccse). Az alapértelmezett csapat a követett csapat.
+- Alapértelmezett szezon a választóban: ~~2025/26~~ → **2026/27** (2026-12-26). Az alapértelmezett csapat a követett csapat.
 - Migráció 003 megírható; a felhasználó futtatja.
 - Tabella: **kell külön tabella-tábla** (kiemelés, GB, sorozat, clinch).
 
@@ -299,5 +301,4 @@
   - nincs GY% szerinti ligasorrend és nincs pont-/forma-grafikon.
 - **Meccs-lekérdezés gyorsítótára:** a `useTeamGames` nem tárol; csapat- vagy szezonváltáskor (és a tabra visszalépve) újra lekérdez (kb. 100 sor). Ha zavaró, kulcsolt közös tároló kell – az adatréteg-döntés.
 - **Tabella-tábla sémája:** a döntés megvan (kell külön tábla, 2026-10-10), de az oszlopokat (kiemelés, GB, sorozat, clinch, hazai/idegen mérleg, utolsó 10) a migráció megírása előtt egyeztetni kell.
-- **Alapértelmezett szezon hosszú távon:** most a 2025/26-os (tesztelés); a 2026/27 indulása (2026-10-20) után felül kell vizsgálni.
 - **Tárhely-figyelés a napi futásban:** a projektméretet (`pg_database_size`) a service role csak SQL-függvényen át tudja lekérdezni (PostgREST RPC). Ehhez új migráció kell (pl. `nba.project_size_bytes()`), ami séma-változtatás → döntés kell. Alternatíva: marad a kézi ellenőrzés a Supabase dashboardon.

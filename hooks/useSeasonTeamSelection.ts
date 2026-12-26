@@ -22,7 +22,7 @@ export interface SeasonTeamSelection {
 
 /**
  * Az AppShell szezon- és csapatválasztójának állapota. Csak a felhasználó
- * választását tárolja; amíg nem választ, az alapértelmezés érvényes (2025/26-os
+ * választását tárolja; amíg nem választ, az alapértelmezés érvényes (2026/27-es
  * szezon + követett csapat, `lib/selection.ts`). Csak az auth guard mögött hívható.
  * A választás példányonkénti: egyszer, az AppShellben hívjuk, a nézetek propként
  * kapják a szezont és a csapatot.

@@ -60,7 +60,7 @@ Az UI egységes, sportos, telemetria-érzetű sötét felület, változatlanul �
 **Navigáció:** AppShell.
 - `AppSidebar`: a `NAV_GROUPS` csoportok (Analitika / Liga / Admin), összecsukható, `Cmd/Ctrl+B`.
 - `AppTopbar`: breadcrumb, user-chip, kijelentkezés.
-- `SeasonTeamSelector`: globális szezon- és csapatszűrő a topbar alatt, minden tabon. Alapértelmezés: `DEFAULT_SEASON_ESPN_YEAR` (`lib/selection.ts`, most a 2025/26-os szezon) és a követett csapat.
+- `SeasonTeamSelector`: globális szezon- és csapatszűrő a topbar alatt, minden tabon. Alapértelmezés: `DEFAULT_SEASON_ESPN_YEAR` (`lib/selection.ts`, most a 2026/27-es szezon) és a követett csapat.
 - Az `activeTab` tiszta `useState`, nincs URL routing. Új nézet = új `NAV_GROUPS` elem + tartalom-komponens.
 - Kész nézetek: **Áttekintés** (`overview` → `OverviewView`), **Mérkőzések** (`games` → `GamesView`, benne a **Meccs-részletek**: `GameDetailsView`), **Játékosok** (`players` → `PlayersView`, benne a **Játékos-részletek**: `PlayerDetailsView`) **Csapatstatisztika** (`teamstats` → `TeamStatsView`), **Szituációk** (`situational` → `SituationalView`), **Scouting** (`scouting` → `ScoutingView`) és **Tabella** (`standings` → `StandingsView`). A többi tabon „épül” kártya áll.
 - **Részletnézet** (döntés: 2026-10-10): a lista helyén nyílik meg, „Vissza” gombbal; a megnyitott elem a nézet saját állapota (nincs URL, nincs AppShell-szintű state). Tab-, szezon- vagy csapatváltáskor a lista jön vissza.
@@ -228,7 +228,7 @@ A séma a `migrations/001-initial-schema.sql`-ben van (a szezonsorok a 002-ben, 
 
 | Tábla | Tartalom | Dedup kulcs |
 |-------|---------|-------------|
-| `seasons` | Szezonok; az `espn_year` a záró év (2026 = 2025/2026 betöltve, 2027 = 2026/2027 folyamatban) | `espn_year` |
+| `seasons` | Szezonok; az `espn_year` a záró év (2027 = 2026/2027, folyamatban; a 2025/2026 2026-12-26-án törölve) | `espn_year` |
 | `teams` | Csapatok (név, rövidítés, konferencia `East`/`West`, divízió pl. `Atlantic`, logó) | `espn_team_id` |
 | `players` | Játékos-törzsadat (név, pozíció, mez, headshot). A csapattagság NEM itt van | `espn_athlete_id` |
 | `games` | Meccsek: `home_team_id`, `away_team_id`, `home_score`, `away_score`, `status`, `season_type`, `game_date` (US Eastern) | `espn_event_id` |
@@ -244,7 +244,7 @@ A séma a `migrations/001-initial-schema.sql`-ben van (a szezonsorok a 002-ben, 
   - Minden NBAStats SQL `nba.`-minősített; migráció a `public` sémához nem nyúlhat.
   - Minden Supabase kliens a `createNbaClient()`-tel jön létre (`lib/db-schema.ts`, `db: { schema: 'nba' }`); közvetlen `createClient()` nem lehet. A kliens típusa `NbaClient`.
   - Az `nba` séma a Supabase Dashboardon ki van téve az API-ra (Settings → API → Exposed schemas).
-- **Tárhelykeret:** a free tier 500 MB-ja közös az ASEStatsszel (2026-09-30: ASEStats 129 MB; egy NBA szezon mérten kb. 130 MB, ebből a nyers JSON kb. 50 MB). két NBA szezon marad (2025/26 + 2026/27, döntés: 2026-09-30), kb. 390 / 500 MB a szezon végére. **Ha a projekt átlépi a 450 MB-ot, a legrégebbi szezon nyers JSON-ját (`espn_game_raw`, kb. 50 MB) töröljük.**
+- **Tárhelykeret:** a free tier 500 MB-ja közös az ASEStatsszel. Egy teljes NBA szezon kb. 130 MB, ebből a nyers JSON kb. 50 MB. **Egyszerre egy NBA szezon marad** (döntés: 2026-12-26): a 2025/26-os szezon törölve, mert a projekt elérte a keretet (570 MB → 438 MB, ebből az `nba` séma 46 MB). Törlés után `VACUUM FULL` kell, különben a hely nem szabadul fel (T37).
 - **Szezon-összesítő view (`player_season_stats_by_season`):**
   - a lekérdezés szűrjön `season_id`-ra és `season_type`-ra (2 = alapszakasz): az alapszakasz és a rájátszás nem keveredik;
   - a cserélt játékosnak csapatonként külön sora van, a ligaszintű összesítés a kliensben adja össze őket;

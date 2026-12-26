@@ -116,12 +116,14 @@ futás nem termel duplikátumot.
 Az import nem hoz létre szezont (T4): a közös tárhelykeret miatt tudatos döntés, melyik
 szezon kerül be. Új szezon előtt, ebben a sorrendben:
 
-1. Tárhely-döntés (lásd `BACKLOG.md`): a 2027/28-as szezon előtt újra dönteni kell.
+1. Az előző szezon törlése: egyszerre egy szezon marad (döntés: 2026-12-26). A sorok törlése
+   után `VACUUM FULL` kell az `nba` táblákra (T37, `BACKLOG.md`).
 2. Új migráció a szezonsorral (`migrations/002-season-2027.sql` mintájára), kézi futtatás
    a Supabase SQL Editorban.
 3. `NBA_SEASON_YEAR` repo variable átírása (**Settings → Secrets and variables → Actions →
    Variables**), pl. `2028`. Amíg nincs beállítva, a workflow `2027`-tel fut.
-4. A következő napi futás a besorolást és a tabellát is felveszi; helyben is futtatható: `npm run ingest:standings -- --season 2028`.
+4. `DEFAULT_SEASON_ESPN_YEAR` átírása (`lib/selection.ts`), push.
+5. A következő napi futás a besorolást és a tabellát is felveszi; helyben is futtatható: `npm run ingest:standings -- --season 2028`.
 
 A holtszezonban a futás zöld marad: a meccs-import a szezon `end_date`-jéig néz, és nem
 talál új meccset.

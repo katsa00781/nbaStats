@@ -112,7 +112,8 @@ Szerkezet:
 - [ ] Play-by-play tárolás: win probability, run-ok, clutch. Supabase tier-döntés kell hozzá.
 - [x] **Tárhely-döntés a 2026/27-es szezon előtt.** Mérés: egy szezon kb. 130 MB, két szezon kb. 390 / 500 MB → **mindkét szezon marad**; 450 MB fölött a legrégebbi szezon nyers JSON-ja törlődik (döntés: 2026-09-30). A 2027/28-as szezon előtt újra dönteni kell (pl. saját szerver).
 - [ ] Tárhely-figyelés: a napi futás írja ki a projekt méretét, és 450 MB fölött figyelmeztessen. A cron kész, de a méret lekérdezéséhez SQL-függvény kell (`pg_database_size` PostgREST RPC-n át) → migráció, **döntés kell** (2026-10-01)
-- [ ] **Tárhely a szezon végéig (döntés kell):** az `nba` séma még kb. 85 MB-ot nő, így a projekt kb. 520 MB lenne. A közös projekt `net._http_response` (173 MB, 360 élő sor) és `cron.job_run_details` (89 MB, 132 847 napló-sor) táblája a percenkénti `live-scan-every-minute` cronból nő; nem az NBAStatsé, ezért nem nyúltunk hozzá
+- [x] **Tárhely a szezon végéig (2026-12-26):** a közös projekt `net._http_response` és `cron.job_run_details` naplótáblája kitakarítva (a cron-naplóból az utolsó 7 nap maradt, `VACUUM FULL`): projekt 438 MB → 183 MB; a szezon végére kb. 270 MB várható
+- [ ] A két naplótábla a percenkénti `live-scan-every-minute` cron miatt újra nőni fog: időnként ismételni kell, vagy heti takarító cron (**döntés kell**, az ASEStats projekt része)
 - [ ] GameScore / PIE a FIBA valuation mellé
 - [ ] Élő meccsállapot (scoreboard polling)
 - [ ] Tartalék adatforrás-adapter (balldontlie), ha az ESPN formátuma eltörik
@@ -145,6 +146,7 @@ Szerkezet:
 - **Kérés (felhasználó):** a Supabase elérte a megengedett tárhelyet; csak az idei szezon maradjon, és az legyen az alapértelmezett.
 - **Törölve (`nba` séma, egy tranzakcióban):** 1322 meccs, 34 777 játékossor, 234 884 dobás, 1322 nyers JSON, a csapatsorok, 30 tabella-sor és a szezonsor. Utána `VACUUM FULL`. A `players` törzsadat megmaradt (152 játékosnak nincs idei sora). A `public` sémához nem nyúltunk.
 - **Eredmény:** projekt 570 MB → 438 MB, `nba` séma 46 MB. A 2026/27 darabszámai változatlanok: 458 lejátszott + 773 kiírt meccs, 11 983 játékossor, 80 065 dobás.
+- **Naplótáblák (külön jóváhagyással):** 122 771 régi cron-naplósor törölve, a két naplótábla tömörítve: 438 MB → 183 MB.
 - **Kód:** `DEFAULT_SEASON_ESPN_YEAR = 2027` (`lib/selection.ts`).
 - **Ellenőrzés:** `tsc`, `eslint`, `npm run build` hibátlan. Böngészőben, bejelentkezve nem néztem.
 - **Visszaállítás:** szezonsor (001 migráció) + `npm run ingest:games -- --season 2026`, az ESPN-ből.

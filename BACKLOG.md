@@ -113,7 +113,7 @@ Szerkezet:
 - [x] **Tárhely-döntés a 2026/27-es szezon előtt.** Mérés: egy szezon kb. 130 MB, két szezon kb. 390 / 500 MB → **mindkét szezon marad**; 450 MB fölött a legrégebbi szezon nyers JSON-ja törlődik (döntés: 2026-09-30). A 2027/28-as szezon előtt újra dönteni kell (pl. saját szerver).
 - [ ] Tárhely-figyelés: a napi futás írja ki a projekt méretét, és 450 MB fölött figyelmeztessen. A cron kész, de a méret lekérdezéséhez SQL-függvény kell (`pg_database_size` PostgREST RPC-n át) → migráció, **döntés kell** (2026-10-01)
 - [x] **Tárhely a szezon végéig (2026-12-26):** a közös projekt `net._http_response` és `cron.job_run_details` naplótáblája kitakarítva (a cron-naplóból az utolsó 7 nap maradt, `VACUUM FULL`): projekt 438 MB → 183 MB; a szezon végére kb. 270 MB várható
-- [ ] A két naplótábla a percenkénti `live-scan-every-minute` cron miatt újra nőni fog: időnként ismételni kell, vagy heti takarító cron (**döntés kell**, az ASEStats projekt része)
+- [x] Heti automatikus naplótakarítás (`pg_cron`, kedd 04:10 és 04:20 UTC): a 7 napnál régebbi cron-napló törlése, majd `VACUUM FULL` a két naplótáblára – `migrations/005-weekly-log-cleanup.sql`, élesítve 2026-12-26
 - [ ] GameScore / PIE a FIBA valuation mellé
 - [ ] Élő meccsállapot (scoreboard polling)
 - [ ] Tartalék adatforrás-adapter (balldontlie), ha az ESPN formátuma eltörik

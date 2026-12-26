@@ -2,7 +2,7 @@
 
 ## Jelenlegi állapot
 
-**Csak a 2026/27-es szezon van az adatbázisban (2026-12-26):** a 2025/26-os szezon minden adata törölve (tárhelykeret), az alapértelmezett szezon a 2026/27. A projekt 570 MB → 438 MB, a cron- és HTTP-naplók takarítása után 183 MB. A lentebbi, 2025/2026-ra vonatkozó várt értékek és böngészős próbák már nem reprodukálhatók; a próbákat a 2026/27-es adaton kell elvégezni.
+**Csak a 2026/27-es szezon van az adatbázisban (2026-12-26):** a 2025/26-os szezon minden adata törölve (tárhelykeret), az alapértelmezett szezon a 2026/27. A projekt 570 MB → 438 MB, a cron- és HTTP-naplók takarítása után 183 MB. A naplókat heti `pg_cron` feladat takarítja (migráció 005, élesítve). A lentebbi, 2025/2026-ra vonatkozó várt értékek és böngészős próbák már nem reprodukálhatók; a próbákat a 2026/27-es adaton kell elvégezni.
 
 **0. fázis kész (2026-09-29):** projekt-alap és bizonyított adatút.
 

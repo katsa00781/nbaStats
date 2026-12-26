@@ -244,7 +244,7 @@ A séma a `migrations/001-initial-schema.sql`-ben van (a szezonsorok a 002-ben, 
   - Minden NBAStats SQL `nba.`-minősített; migráció a `public` sémához nem nyúlhat.
   - Minden Supabase kliens a `createNbaClient()`-tel jön létre (`lib/db-schema.ts`, `db: { schema: 'nba' }`); közvetlen `createClient()` nem lehet. A kliens típusa `NbaClient`.
   - Az `nba` séma a Supabase Dashboardon ki van téve az API-ra (Settings → API → Exposed schemas).
-- **Tárhelykeret:** a free tier 500 MB-ja közös az ASEStatsszel. Egy teljes NBA szezon kb. 130 MB, ebből a nyers JSON kb. 50 MB. **Egyszerre egy NBA szezon marad** (döntés: 2026-12-26): a 2025/26-os szezon törölve, mert a projekt elérte a keretet (570 MB → 438 MB, ebből az `nba` séma 46 MB). Törlés után `VACUUM FULL` kell, különben a hely nem szabadul fel (T37).
+- **Tárhelykeret:** a free tier 500 MB-ja közös az ASEStatsszel. Egy teljes NBA szezon kb. 130 MB, ebből a nyers JSON kb. 50 MB. **Egyszerre egy NBA szezon marad** (döntés: 2026-12-26): a 2025/26-os szezon törölve, mert a projekt elérte a keretet (570 MB → 438 MB, ebből az `nba` séma 46 MB). Törlés után `VACUUM FULL` kell, különben a hely nem szabadul fel (T37). A közös projekt cron- és HTTP-naplóját heti `pg_cron` feladat takarítja (005).
 - **Szezon-összesítő view (`player_season_stats_by_season`):**
   - a lekérdezés szűrjön `season_id`-ra és `season_type`-ra (2 = alapszakasz): az alapszakasz és a rájátszás nem keveredik;
   - a cserélt játékosnak csapatonként külön sora van, a ligaszintű összesítés a kliensben adja össze őket;
